@@ -2,7 +2,7 @@
  * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
  * SPDX-License-Identifier: MIT
  */
-
+import * as jwt from 'jsonwebtoken'
 import { inject, TestBed } from '@angular/core/testing'
 import { AccountingGuard, AdminGuard, DeluxeGuard, LoginGuard } from './app.guard'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
@@ -35,7 +35,12 @@ describe('LoginGuard', () => {
   }))
 
   it('returns payload from decoding a valid JWT', inject([LoginGuard], (guard: LoginGuard) => {
-    localStorage.setItem('token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c')
+    const TEST_SECRET = 'test-secret-for-unit-tests-only'
+    const testToken = jwt.sign(
+      { sub: '1234567890', name: 'John Doe', iat: 1516239022 },
+      TEST_SECRET
+    )
+    localStorage.setItem('token', testToken)
     expect(guard.tokenDecode()).toEqual({
       sub: '1234567890',
       name: 'John Doe',
