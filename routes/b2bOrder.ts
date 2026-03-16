@@ -20,6 +20,11 @@ export function b2bOrder () {
       try {
         const sandbox = { safeEval, orderLinesData }
         vm.createContext(sandbox)
+        try {
+          JSON.parse(orderLinesData)
+        } catch (e) {
+          return res.status(400).json({ error: 'Invalid order data format' })
+        }
         vm.runInContext('safeEval(orderLinesData)', sandbox, { timeout: 2000 })
         res.json({ cid: body.cid, orderNo: uniqueOrderNumber(), paymentDue: dateTwoWeeksFromNow() })
       } catch (err) {
