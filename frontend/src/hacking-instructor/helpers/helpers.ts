@@ -52,6 +52,9 @@ export function waitForInputToHaveValue (inputSelector: string, value: string, o
           property !== 'constructor' &&
           property !== 'prototype'
         ) {
+          if (['__proto__', 'constructor', 'prototype'].includes(property)) {
+            throw new Error('Опасный доступ к прототипу заблокирован')
+          }
           replacementValue = replacementValue[property]
         } else {
           replacementValue = undefined

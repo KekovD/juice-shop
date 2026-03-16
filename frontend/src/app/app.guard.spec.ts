@@ -9,6 +9,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { RouterTestingModule } from '@angular/router/testing'
 import { ErrorPageComponent } from './error-page/error-page.component'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
+import { randomBytes } from 'crypto'
 
 describe('LoginGuard', () => {
   beforeEach(() => {
@@ -35,7 +36,7 @@ describe('LoginGuard', () => {
   }))
 
   it('returns payload from decoding a valid JWT', inject([LoginGuard], (guard: LoginGuard) => {
-    const TEST_SECRET = 'test-secret-for-unit-tests-only'
+    const TEST_SECRET = process.env.JWT_SECRET || randomBytes(32).toString('hex')
     const testToken = jwt.sign(
       { sub: '1234567890', name: 'John Doe', iat: 1516239022 },
       TEST_SECRET

@@ -74,7 +74,7 @@ function getCodingChallengeFromFileContent (source: string, challengeKey: string
   const neutralLines = []
   for (let i = 0; i < lines.length; i++) {
     const escapedKey = escapeRegExp(challengeKey)
-    if (new RegExp(`vuln-code-snippet vuln-line.*${escapedKey}`).exec(lines[i]) != null) {
+    if (lines[i].includes('vuln-code-snippet vuln-line') && lines[i].includes(escapedKey)) {
       vulnLines.push(i + 1)
     } else if (new RegExp(`vuln-code-snippet neutral-line.*${escapedKey}`).exec(lines[i]) != null) {
       neutralLines.push(i + 1)
