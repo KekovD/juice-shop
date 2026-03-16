@@ -28,7 +28,13 @@ export function retrieveLoggedInUser () {
           // When fields are specified, return only those fields
           for (const field of requestedFields) {
             if (user?.data[field as keyof typeof user.data] !== undefined) {
-              baseUser[field] = user?.data[field as keyof typeof user.data]
+              const ALLOWED_FIELDS = new Set(['id', 'username', 'email', 'role', 'profileImage', 'isActive'])
+
+              for (const field of Object.keys(baseUser)) {
+                if (ALLOWED_FIELDS.has(field) && Object.prototype.hasOwnProperty.call(user?.data ?? {}, field)) {
+                  baseUser[field] = user?.data[field as keyof typeof user.data]
+                }
+              }
             }
           }
         } else {
