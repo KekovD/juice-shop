@@ -20,7 +20,12 @@ export function b2bOrder () {
       try {
         const sandbox = { safeEval, orderLinesData }
         vm.createContext(sandbox)
-        vm.runInContext('safeEval(orderLinesData)', sandbox, { timeout: 2000 })
+        try {
+          JSON.parse(orderLinesData)
+          vm.runInContext('safeEval(orderLinesData)', sandbox, { timeout: 2000 })
+        } catch (e) {
+          return res.status(400).json({ error: 'Invalid order data format' })
+        }
         res.json({ cid: body.cid, orderNo: uniqueOrderNumber(), paymentDue: dateTwoWeeksFromNow() })
       } catch (err) {
         if (utils.getErrorMessage(err).match(/Script execution timed out.*/) != null) {

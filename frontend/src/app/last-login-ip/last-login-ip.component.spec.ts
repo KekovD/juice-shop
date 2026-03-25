@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+import * as jwt from 'jsonwebtoken'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { EventEmitter } from '@angular/core'
 import { of } from 'rxjs'
@@ -12,6 +13,7 @@ import { MatCardModule } from '@angular/material/card'
 import { DomSanitizer } from '@angular/platform-browser'
 
 describe('LastLoginIpComponent', () => {
+  const TEST_SECRET = 'test-secret-for-unit-tests-only'
   let component: LastLoginIpComponent
   let fixture: ComponentFixture<LastLoginIpComponent>
   let sanitizer
@@ -58,13 +60,15 @@ describe('LastLoginIpComponent', () => {
   })
 
   xit('should set Last-Login IP from JWT as trusted HTML', () => { // FIXME Expected state seems to leak over from previous test case occasionally
-    localStorage.setItem('token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7Imxhc3RMb2dpbklwIjoiMS4yLjMuNCJ9fQ.RAkmdqwNypuOxv3SDjPO4xMKvd1CddKvDFYDBfUt3bg')
+    const tokenWithIp = jwt.sign({ data: { lastLoginIp: '1.2.3.4' } }, TEST_SECRET)
+    localStorage.setItem('token', tokenWithIp)
     component.ngOnInit()
     expect(sanitizer.bypassSecurityTrustHtml).toHaveBeenCalledWith('<small>1.2.3.4</small>')
   })
 
   xit('should not set Last-Login IP if none is present in JWT', () => { // FIXME Expected state seems to leak over from previous test case occasionally
-    localStorage.setItem('token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7fX0.bVBhvll6IaeR3aUdoOeyR8YZe2S2DfhGAxTGfd9enLw')
+    const tokenEmpty = jwt.sign({ data: {} }, TEST_SECRET)
+    localStorage.setItem('token', tokenEmpty)
     component.ngOnInit()
     expect(sanitizer.bypassSecurityTrustHtml).not.toHaveBeenCalled()
   })

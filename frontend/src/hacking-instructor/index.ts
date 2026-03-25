@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+import DOMPurify from 'dompurify'
 import snarkdown from 'snarkdown'
 
 import { LoginAdminInstruction } from './challenges/loginAdmin'
@@ -123,7 +124,11 @@ function loadHint (hint: ChallengeHint): HTMLElement {
   const picture = createElement('img', pictureStyles, { src: '/assets/public/images/hackingInstructor.png' })
 
   const textBox = createElement('span', { flexGrow: '2' })
-  textBox.innerHTML = snarkdown(hint.text)
+  const cleanHTML = DOMPurify.sanitize(snarkdown(hint.text))
+  const parser = new DOMParser()
+  const doc = parser.parseFromString(cleanHTML, 'text/html')
+  textBox.textContent = ''
+  textBox.appendChild(doc.body)
 
   const cancelButtonStyles = {
     textDecoration: 'none',
